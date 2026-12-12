@@ -31,14 +31,23 @@
       padding: 0;
     }
 
+    html, body {
+      overflow-x: clip;
+      max-width: 100%;
+    }
+
+    @supports not (overflow-x: clip) {
+      body {
+        overflow-x: hidden;
+      }
+    }
+
     html {
       background: var(--base);
-      overflow-x: hidden;
     }
 
     body {
       min-height: 100%;
-      overflow-x: hidden;
       background: var(--base);
       color: var(--txt);
       font-family: 'JetBrains Mono', monospace;
@@ -986,6 +995,30 @@
       }
     }
 
+    @media (max-width: 899px) {
+      .projects-top {
+        padding: 0 6vw 20px;
+      }
+
+      .projects-track {
+        flex-direction: column;
+        width: 100%;
+        gap: 42px;
+      }
+
+      .project-slide {
+        width: 100%;
+        padding: 0 6vw;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .project-cover {
+        width: min(260px, 72vw);
+        max-height: 44vh;
+      }
+    }
+
     @media (max-width: 759px) {
       #nav-lab,
       #nav-talk,
@@ -1054,18 +1087,22 @@
       position: relative;
       z-index: 18;
       width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
     }
 
     .chapter {
       position: relative;
       min-height: 100vh;
       width: 100%;
+      max-width: 100%;
       padding: 12vh 10vw 10vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
+      overflow-x: clip;
       border-top: 1px solid var(--border);
       background: linear-gradient(180deg, rgba(15, 14, 20, .38) 0%, var(--base) 22%, var(--base) 100%);
       transition: background-color .45s ease, border-color .45s ease;
@@ -1222,6 +1259,8 @@
       position: relative;
       min-height: 100vh;
       width: 100%;
+      max-width: 100%;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -1271,11 +1310,11 @@
 
     .projects-track {
       display: flex;
-      width: 200%;
+      width: max-content;
     }
 
     .project-slide {
-      width: 100vw;
+      width: var(--shell-w, 100%);
       flex-shrink: 0;
       padding: 0 10vw;
       display: flex;
@@ -1393,7 +1432,8 @@
     }
 
     .marquee-wrap {
-      width: 100vw;
+      width: 100%;
+      max-width: 100%;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -1608,6 +1648,30 @@
       color: var(--mute);
     }
 
+    @media (max-width: 899px) {
+      .projects-top {
+        padding: 0 6vw 20px;
+      }
+
+      .projects-track {
+        flex-direction: column;
+        width: 100%;
+        gap: 42px;
+      }
+
+      .project-slide {
+        width: 100%;
+        padding: 0 6vw;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .project-cover {
+        width: min(260px, 72vw);
+        max-height: 44vh;
+      }
+    }
+
     @media (max-width: 759px) {
       #chapter-rail {
         display: none;
@@ -1655,7 +1719,7 @@
       }
 
       .marquee-wrap {
-        width: 100vw;
+        width: 100%;
       }
 
       .timeline-rail,
@@ -3177,11 +3241,27 @@
         });
       }
 
+      // Ensure page always starts at top (no offset on load)
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+      window.scrollTo(0, 0);
+
       // Initialize Lenis + GSAP ScrollTrigger chapters
       function initScrollChapters() {
         const introEl = document.getElementById('intro-statement');
         const words = introEl.textContent.trim().split(/\s+/);
         introEl.innerHTML = words.map((w) => `<span class="intro-word">${w}</span>`).join(' ');
+
+        const projectsShell = document.getElementById('projects-shell');
+        const projectsTrack = document.getElementById('projects-track');
+        const syncShellWidth = () => {
+          if (projectsShell) {
+            projectsShell.style.setProperty('--shell-w', `${projectsShell.clientWidth}px`);
+          }
+        };
+        syncShellWidth();
+        window.addEventListener('resize', syncShellWidth, { passive: true });
 
         const updateProgressAndRail = () => {
           const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -3201,6 +3281,7 @@
         }
 
         gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.config({ ignoreMobileResize: true });
 
         let scrollVelocity = 0;
         if (typeof Lenis !== 'undefined') {
@@ -3283,6 +3364,7 @@
             start: 'top top',
             end: '+=115%',
             pin: true,
+            pinSpacing: true,
             scrub: true
           }
         });
@@ -3342,16 +3424,22 @@
 
         const projLabel = document.getElementById('proj-progress-label');
         const projFill = document.getElementById('proj-progress-fill');
-        if (!isMobile) {
-          gsap.to('#projects-track', {
-            xPercent: -50,
+        const mm = gsap.matchMedia();
+
+        mm.add('(min-width: 900px)', () => {
+          syncShellWidth();
+          gsap.to(projectsTrack, {
+            x: () => -Math.max(0, projectsTrack.scrollWidth - projectsShell.clientWidth),
             ease: 'none',
             scrollTrigger: {
-              trigger: '#projects-shell',
+              trigger: projectsShell,
               start: 'top top',
-              end: '+=130%',
+              end: () => '+=' + projectsTrack.scrollWidth,
               pin: true,
+              pinSpacing: true,
               scrub: true,
+              invalidateOnRefresh: true,
+              onRefreshInit: syncShellWidth,
               onUpdate: (self) => {
                 const p = self.progress;
                 projFill.style.transform = `scaleX(${0.5 + p * 0.5})`;
@@ -3359,10 +3447,22 @@
               }
             }
           });
-        } else {
+        });
+
+        mm.add('(max-width: 899px)', () => {
           projFill.style.transform = 'scaleX(1)';
           projLabel.textContent = '02 PROJECTS';
-        }
+          gsap.set(projectsTrack, { clearProps: 'transform' });
+          gsap.utils.toArray('#projects-track .project-slide').forEach((slide) => {
+            gsap.from(slide, {
+              opacity: 0,
+              y: 32,
+              duration: 0.75,
+              ease: EASE,
+              scrollTrigger: { trigger: slide, start: 'top 82%', once: true }
+            });
+          });
+        });
 
         // 4. Skills chapter: scale reveal + opposite-direction marquees boosted by scroll velocity
         gsap.from('.skill-group', {
@@ -3459,8 +3559,14 @@
           scrollTrigger: { trigger: '.contact-links', start: 'top 86%', once: true }
         });
 
-        window.addEventListener('load', () => {
+        const refreshAll = () => {
+          syncShellWidth();
           ScrollTrigger.refresh();
+        };
+        window.addEventListener('load', refreshAll);
+        crossVideo.addEventListener('loadedmetadata', refreshAll, { once: true });
+        document.querySelectorAll('#chapters img').forEach((img) => {
+          if (!img.complete) img.addEventListener('load', refreshAll, { once: true });
         });
       }
 
