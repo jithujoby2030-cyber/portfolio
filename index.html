@@ -6,11 +6,10 @@
   <title>Jithu Joby | Cybersecurity Student</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
   <style>
     :root {
       --txt: #e7e4ee;
@@ -87,124 +86,106 @@
       opacity: .78;
     }
 
-    /* Global Scroll Progress Bar */
-    #scroll-progress {
+    /* Persistent Scroll-Story UI (hidden on hero, fades in after About covers hero) */
+    #story-nav {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 2px;
-      background: var(--accent);
-      transform-origin: left center;
-      transform: scaleX(0);
-      z-index: 70;
-      pointer-events: none;
-      transition: background-color .45s ease;
-    }
-
-    /* Side Chapter Rail & Anchor Navigation */
-    #chapter-rail {
-      position: fixed;
-      left: 1.4%;
+      left: 24px;
       top: 50%;
       transform: translateY(-50%);
-      z-index: 38;
+      z-index: 44;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity .4s var(--ease);
+      transition: opacity .45s var(--ease);
     }
 
-    #chapter-rail.is-visible {
+    #story-nav.is-visible {
       opacity: 1;
       pointer-events: auto;
     }
 
-    #chapter-current {
-      font-size: max(8px, .65vw);
-      letter-spacing: .1em;
+    .story-nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--mute);
+      text-decoration: none;
+      font-size: max(9px, .68vw);
+      letter-spacing: .08em;
       text-transform: uppercase;
+      padding: 4px 10px 4px 6px;
+      border-radius: 3px;
+      transition: color .25s ease, background-color .35s ease;
+    }
+
+    .story-nav-chip {
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: rgba(231, 228, 238, .28);
+      flex-shrink: 0;
+      transition: background-color .35s ease, transform .3s var(--ease), box-shadow .35s ease;
+    }
+
+    .story-nav-link:hover,
+    .story-nav-link:focus-visible {
+      color: var(--txt);
+      outline: none;
+    }
+
+    .story-nav-link.is-active {
+      color: var(--txt);
+      background: var(--accent-soft);
+    }
+
+    .story-nav-link.is-active .story-nav-chip {
+      background: var(--accent);
+      transform: scale(1.25);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    #story-nav.is-light-mode .story-nav-link {
+      color: rgba(18, 17, 24, .58);
+    }
+
+    #story-nav.is-light-mode .story-nav-link.is-active {
+      color: #121118;
+      background: rgba(18, 17, 24, .08);
+    }
+
+    #story-hud {
+      position: fixed;
+      top: 22px;
+      right: 26px;
+      z-index: 44;
+      text-align: right;
+      font-size: max(9px, .68vw);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      line-height: 1.5;
+      color: var(--txt);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .45s var(--ease), color .35s ease;
+    }
+
+    #story-hud.is-visible {
+      opacity: 1;
+    }
+
+    #story-hud .hud-clock {
       color: var(--accent);
-      margin-bottom: 4px;
       transition: color .45s ease;
     }
 
-    .rail-links {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      list-style: none;
+    #story-hud.is-light-mode {
+      color: #121118;
     }
 
-    .rail-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--mute);
-      text-decoration: none;
-      font-size: max(8px, .64vw);
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      transition: color .25s ease, transform .25s var(--ease);
-    }
-
-    .rail-link::before {
-      content: '';
-      width: 6px;
-      height: 1px;
-      background: currentColor;
-      transition: width .3s var(--ease), background-color .3s ease;
-    }
-
-    .rail-link:hover,
-    .rail-link:focus-visible,
-    .rail-link.is-active {
-      color: var(--txt);
-      outline: none;
-    }
-
-    .rail-link.is-active {
-      color: var(--accent);
-    }
-
-    .rail-link.is-active::before {
-      width: 16px;
-      background: var(--accent);
-    }
-
-    #back-to-top {
-      position: fixed;
-      right: 1.4%;
-      bottom: 15%;
-      z-index: 42;
-      padding: 8px 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--txt);
-      font-family: inherit;
-      font-size: max(8px, .66vw);
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: opacity .35s ease, transform .35s var(--ease), border-color .35s ease, background-color .45s ease;
-    }
-
-    #back-to-top.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-
-    #back-to-top:hover,
-    #back-to-top:focus-visible {
-      border-color: var(--accent);
-      color: var(--accent);
-      outline: none;
+    #story-hud.is-light-mode .hud-clock {
+      color: rgba(18, 17, 24, .7);
     }
 
     .ui-text {
@@ -1082,681 +1063,682 @@
         gap: 24px;
       }
 
-    /* Chapters Wrapper */
-    #chapters {
+    /* Scroll-Story Main Container */
+    #story {
       position: relative;
-      z-index: 18;
+      z-index: 25;
       width: 100%;
       max-width: 100%;
       overflow-x: clip;
     }
 
-    .chapter {
+    .display-blackletter {
+      font-family: 'UnifrakturCook', Georgia, serif;
+      font-weight: 700;
+      line-height: .9;
+      user-select: none;
+    }
+
+    /* 01 INFO — ABOUT BAND */
+    #story-about {
       position: relative;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    #about-band {
+      position: relative;
+      width: 100%;
       min-height: 100vh;
-      width: 100%;
-      max-width: 100%;
-      padding: 12vh 10vw 10vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      overflow-x: clip;
+      background: var(--base);
       border-top: 1px solid var(--border);
-      background: linear-gradient(180deg, rgba(15, 14, 20, .38) 0%, var(--base) 22%, var(--base) 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       transition: background-color .45s ease, border-color .45s ease;
+      will-change: transform;
     }
 
-    .chapter-eyebrow {
-      font-size: max(9px, .72vw);
-      letter-spacing: .12em;
-      text-transform: uppercase;
+    #about-display-word {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(92px, 24vw, 340px);
       color: var(--accent);
-      margin-bottom: 24px;
-      text-align: center;
+      opacity: .3;
+      white-space: nowrap;
+      pointer-events: none;
       transition: color .45s ease;
+      will-change: opacity, transform;
     }
 
-    .chapter-heading {
-      font-size: clamp(26px, 3.6vw, 56px);
-      font-weight: 400;
-      letter-spacing: .02em;
-      line-height: 1.1;
-      margin-bottom: 36px;
-      text-align: center;
-    }
-
-    /* 1. Intro Chapter */
-    .chapter-intro {
-      align-items: center;
-      text-align: center;
-      background: linear-gradient(180deg, transparent 0%, rgba(15, 14, 20, .72) 28%, var(--base) 100%);
-      border-top: none;
-    }
-
-    .intro-inner {
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-      text-align: center;
-    }
-
-    .intro-statement {
-      font-size: clamp(24px, 3.8vw, 54px);
-      line-height: 1.32;
-      font-weight: 400;
-      letter-spacing: .01em;
-    }
-
-    .intro-word {
-      display: inline-block;
-      opacity: 1;
-      margin-right: .28em;
-      will-change: opacity;
-    }
-
-    /* 2. About Chapter */
-    .about-grid {
-      max-width: 1020px;
-      width: 100%;
-      margin: 0 auto 48px;
-      display: grid;
-      grid-template-columns: minmax(220px, 310px) 1fr;
-      gap: 4vw;
-      align-items: center;
-      justify-items: center;
-    }
-
-    .about-photo-frame {
-      position: relative;
-      width: 100%;
-      max-width: 310px;
-      aspect-ratio: .78;
+    #about-portrait-wrap {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, 65vh);
+      width: min(340px, 68%);
+      aspect-ratio: .76;
       border-radius: 6px;
       overflow: hidden;
       border: 1px solid var(--border-accent);
-      background: var(--surface);
-      clip-path: inset(0 0 0 0);
-      transition: border-color .45s ease;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+      z-index: 3;
+      pointer-events: none;
+      will-change: transform, opacity;
     }
 
-    .about-photo-frame img {
+    #about-portrait-wrap img {
       width: 100%;
-      height: 112%;
+      height: 100%;
       object-fit: cover;
       display: block;
-      transform: translateY(-6%);
+      filter: grayscale(100%) contrast(1.06);
     }
 
-    .about-lines {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 14px;
-      max-width: 56ch;
-    }
-
-    .about-line {
-      font-size: clamp(13px, 1.18vw, 19px);
-      line-height: 1.65;
-      color: rgba(231, 228, 238, .88);
-    }
-
-    .about-cards {
-      max-width: 1020px;
-      width: 100%;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-    }
-
-    .edu-exp-card {
-      padding: 28px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      text-align: center;
-      transition: background-color .45s ease, border-color .45s ease;
-    }
-
-    .edu-exp-card:hover {
-      border-color: var(--border-accent);
-    }
-
-    .card-tag {
-      font-size: max(9px, .7vw);
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 12px;
-      transition: color .45s ease;
-    }
-
-    .card-title {
-      font-size: clamp(15px, 1.3vw, 20px);
-      font-weight: 500;
-      margin-bottom: 8px;
-      line-height: 1.35;
-    }
-
-    .card-meta {
-      font-size: max(10px, .82vw);
-      color: var(--mute);
-      line-height: 1.6;
-    }
-
-    /* 3. Projects Chapter (Horizontal Scroll) */
-    .chapter-projects {
-      padding: 0;
-      overflow: hidden;
-      justify-content: flex-start;
-    }
-
-    .projects-shell {
+    #about-rows {
       position: relative;
-      min-height: 100vh;
+      z-index: 4;
+      width: min(960px, 84%);
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+    }
+
+    .about-story-row {
+      grid-area: 1 / 1;
       width: 100%;
-      max-width: 100%;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 8vh 0 6vh;
-    }
-
-    .projects-top {
-      max-width: 1080px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 0 6vw 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      gap: 14px;
-    }
-
-    .proj-progress-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      font-size: max(9px, .74vw);
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: var(--mute);
-    }
-
-    .proj-progress-track {
-      width: 140px;
-      height: 2px;
-      background: var(--border);
-      overflow: hidden;
-    }
-
-    .proj-progress-fill {
-      width: 100%;
-      height: 100%;
-      background: var(--accent);
-      transform-origin: left;
-      transform: scaleX(.5);
-      transition: background-color .45s ease;
-    }
-
-    .projects-track {
-      display: flex;
-      width: max-content;
-    }
-
-    .project-slide {
-      width: var(--shell-w, 100%);
-      flex-shrink: 0;
-      padding: 0 10vw;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 4.5vw;
-    }
-
-    .project-cover {
-      width: min(320px, 28vw);
-      flex-shrink: 0;
-      aspect-ratio: .68;
-      max-height: 60vh;
-      border-radius: 6px;
-      overflow: hidden;
-      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 70px minmax(150px, 210px) 1fr;
+      gap: 24px;
+      align-items: baseline;
+      padding: 28px 32px;
       background: var(--surface);
-      transition: border-color .45s ease;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(28px);
+      transition: background-color .45s ease, border-color .45s ease;
+      will-change: transform, opacity;
     }
 
-    .project-cover img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .project-body {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 18px;
-      max-width: 54ch;
-    }
-
-    .project-num {
-      font-size: max(9px, .72vw);
-      letter-spacing: .1em;
-      text-transform: uppercase;
+    .about-row-idx {
+      font-size: max(10px, .78vw);
       color: var(--accent);
+      letter-spacing: .1em;
     }
 
-    .project-name {
-      font-size: clamp(24px, 3.2vw, 48px);
+    .about-row-title {
+      font-size: clamp(18px, 2vw, 28px);
       font-weight: 400;
-      line-height: 1.1;
-    }
-
-    .project-role {
-      font-size: max(10px, .8vw);
-      color: var(--mute);
       text-transform: uppercase;
-      letter-spacing: .05em;
+      letter-spacing: .04em;
+      color: var(--txt);
     }
 
-    .project-desc {
-      font-size: clamp(12px, 1vw, 16px);
+    .about-row-desc {
+      font-size: clamp(12px, .95vw, 15px);
       line-height: 1.7;
       color: rgba(231, 228, 238, .86);
     }
 
-    .verdict-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    .verdict-pill {
-      padding: 7px 13px;
-      font-size: max(9px, .74vw);
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      border: 1px solid var(--border-accent);
-      background: var(--accent-soft);
-      color: var(--txt);
-      border-radius: 2px;
-      transition: border-color .45s ease, background-color .45s ease;
-    }
-
-    /* 4. Skills Chapter */
-    .skills-groups {
-      max-width: 1020px;
-      width: 100%;
-      margin: 0 auto 48px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    .skill-group {
-      padding: 22px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      text-align: center;
-      transition: background-color .45s ease, border-color .45s ease;
-    }
-
-    .skill-group h3 {
-      font-size: max(9px, .72vw);
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 10px;
-      font-weight: 500;
-    }
-
-    .skill-group p {
-      font-size: clamp(12px, .95vw, 15px);
-      line-height: 1.65;
-      color: var(--txt);
-    }
-
-    .marquee-wrap {
+    /* 02 WORK — PINNED FULL-VIEWPORT SLIDES WITH CLIP-PATH WIPE */
+    #story-work {
+      position: relative;
       width: 100%;
       max-width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      height: 100vh;
       overflow: hidden;
-      padding: 18px 0;
+      background: var(--base);
       border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .marquee-row {
-      display: flex;
-      width: max-content;
-      will-change: transform;
-    }
-
-    .marquee-track {
-      display: flex;
-      align-items: center;
-      gap: 32px;
-      padding-right: 32px;
-    }
-
-    .marquee-item {
-      font-size: clamp(22px, 3vw, 44px);
-      letter-spacing: .04em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      color: var(--txt);
-    }
-
-    .marquee-sep {
-      color: var(--accent);
-      font-size: clamp(14px, 1.4vw, 22px);
-    }
-
-    /* 5. Certifications Timeline Chapter */
-    .timeline {
-      position: relative;
-      max-width: 980px;
-      width: 100%;
-      margin: 12px auto 0;
-      padding: 16px 0;
-    }
-
-    .timeline-rail {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      bottom: 0;
-      width: 1px;
-      background: var(--border);
-      transform: translateX(-50%);
-    }
-
-    .timeline-fill {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: var(--accent);
-      transform-origin: top center;
-      transform: translateX(-50%) scaleY(0);
       transition: background-color .45s ease;
     }
 
-    .timeline-item {
-      position: relative;
-      width: 50%;
-      padding: 14px 36px;
-      box-sizing: border-box;
-    }
-
-    .timeline-item:nth-child(odd) {
-      left: 0;
-      text-align: right;
-    }
-
-    .timeline-item:nth-child(even) {
-      left: 50%;
-      text-align: left;
-    }
-
-    .timeline-dot {
+    .work-backdrop {
       position: absolute;
-      top: 32px;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--base);
-      border: 2px solid var(--border);
-      transition: background-color .35s ease, border-color .35s ease, box-shadow .35s ease, transform .35s var(--ease);
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
     }
 
-    .timeline-item:nth-child(odd) .timeline-dot {
-      right: -5.5px;
+    .work-backdrop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.3);
+      filter: blur(50px) brightness(.36);
+      display: block;
     }
 
-    .timeline-item:nth-child(even) .timeline-dot {
-      left: -5.5px;
+    #work-bg-2 {
+      opacity: 0;
+      will-change: opacity;
     }
 
-    .timeline-item.is-lit .timeline-dot {
-      background: var(--accent);
-      border-color: var(--accent);
-      box-shadow: 0 0 14px var(--accent);
-      transform: scale(1.25);
-    }
-
-    .timeline-card {
-      padding: 20px 22px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      transition: background-color .45s ease, border-color .45s ease;
-    }
-
-    .timeline-item.is-lit .timeline-card {
-      border-color: var(--border-accent);
-    }
-
-    .timeline-date {
-      font-size: max(9px, .72vw);
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    .timeline-title {
-      font-size: clamp(13px, 1.05vw, 17px);
-      font-weight: 500;
-      margin-bottom: 6px;
-    }
-
-    .timeline-issuer {
-      font-size: max(10px, .78vw);
-      color: var(--mute);
-      line-height: 1.5;
-    }
-
-    /* 6. Contact Chapter */
-    .chapter-contact {
+    .work-stage {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
       align-items: center;
-      text-align: center;
-      justify-content: space-between;
-      padding-top: 18vh;
-      padding-bottom: 5vh;
+      justify-content: center;
+      padding: 6vh 6%;
     }
 
-    .contact-main {
+    .work-frame-box {
+      position: relative;
+      width: min(40%, 480px);
+      height: 70vh;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(231, 228, 238, .22);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .55);
+      background: #0b0b0f;
+    }
+
+    .work-frame-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #work-frame-2 {
+      clip-path: inset(100% 0% 0% 0%);
+      will-change: clip-path;
+    }
+
+    .work-meta-right {
+      position: absolute;
+      right: 5%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(26%, 320px);
+      text-align: right;
+      z-index: 4;
+    }
+
+    .work-title-stack {
+      position: relative;
+      min-height: 110px;
+    }
+
+    .work-title-slide {
+      position: absolute;
+      inset: 0;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 36px;
-      margin: auto 0;
-    }
-
-    .contact-headline {
-      font-size: clamp(44px, 9.5vw, 148px);
-      font-weight: 400;
-      letter-spacing: -.01em;
-      line-height: .96;
-      text-transform: uppercase;
-    }
-
-    .contact-links {
-      display: flex;
-      flex-wrap: wrap;
+      align-items: flex-end;
       justify-content: center;
-      gap: 18px;
+      gap: 8px;
+      will-change: transform, opacity;
     }
 
-    .mag-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 15px 26px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+    #work-title-2 {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    .work-idx {
+      font-size: max(10px, .78vw);
+      letter-spacing: .12em;
+      color: var(--accent);
+    }
+
+    .work-name {
+      font-size: clamp(22px, 2.6vw, 42px);
+      font-weight: 400;
+      letter-spacing: .04em;
+      line-height: 1.05;
       color: var(--txt);
-      text-decoration: none;
-      font-size: max(10px, .82vw);
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      transition: border-color .3s ease, background-color .45s ease, color .3s ease;
-      will-change: transform;
     }
 
-    .mag-btn:hover,
-    .mag-btn:focus-visible {
+    .work-bottom-left {
+      position: absolute;
+      left: 12%;
+      bottom: 5.5%;
+      max-width: 38ch;
+      z-index: 4;
+      min-height: 36px;
+    }
+
+    .work-bl-slide {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      font-size: max(10px, .78vw);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: rgba(231, 228, 238, .82);
+      line-height: 1.5;
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    #work-bl-2 {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    .work-bottom-right {
+      position: absolute;
+      right: 5%;
+      bottom: 5.5%;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .work-tags {
+      font-size: max(9px, .7vw);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+
+    .work-view-btn {
+      padding: 10px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border-accent);
+      color: var(--txt);
+      font-family: inherit;
+      font-size: max(9px, .74vw);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color .3s ease, border-color .3s ease, color .3s ease;
+    }
+
+    .work-view-btn:hover,
+    .work-view-btn:focus-visible {
+      background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent);
-      background: var(--accent-soft);
       outline: none;
     }
 
-    .chapter-footer {
-      max-width: 1020px;
+    /* 03 ARCHIVE — LIGHT EDITORIAL CERTIFICATIONS */
+    #story-archive {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      padding: 14vh 10% 12vh 14%;
+      background: #edeae2;
+      color: #121118;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .archive-watermark {
+      position: absolute;
+      right: -2%;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: clamp(240px, 42vw, 620px);
+      color: #121118;
+      opacity: .05;
+      pointer-events: none;
+      line-height: .85;
+    }
+
+    .archive-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
       width: 100%;
       margin: 0 auto;
-      padding-top: 28px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 24px;
+    }
+
+    .archive-eyebrow {
       font-size: max(9px, .72vw);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(18, 17, 24, .56);
+      margin-bottom: 12px;
+    }
+
+    .archive-heading {
+      font-size: clamp(28px, 3.6vw, 54px);
+      font-weight: 400;
+      letter-spacing: .02em;
+      margin-bottom: 42px;
+      color: #121118;
+    }
+
+    .archive-list {
+      border-top: 1px solid rgba(18, 17, 24, .18);
+    }
+
+    .archive-row {
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      gap: 20px;
+      align-items: center;
+      padding: 22px 18px;
+      border-bottom: 1px solid rgba(18, 17, 24, .16);
+      transition: background-color .3s ease, border-color .3s ease;
+      position: relative;
+    }
+
+    .archive-row.is-copyable {
+      cursor: pointer;
+    }
+
+    .archive-row:hover,
+    .archive-row:focus-within {
+      background: rgba(18, 17, 24, .05);
+      border-bottom-color: var(--accent);
+    }
+
+    .archive-idx {
+      font-size: max(9px, .72vw);
+      color: rgba(18, 17, 24, .48);
+      letter-spacing: .08em;
+    }
+
+    .archive-title {
+      font-size: clamp(14px, 1.25vw, 20px);
+      font-weight: 500;
+      color: #121118;
+      margin-bottom: 4px;
+    }
+
+    .archive-issuer {
+      font-size: max(10px, .78vw);
+      color: rgba(18, 17, 24, .62);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .archive-copy-hint {
+      font-size: max(9px, .68vw);
       letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 2px;
+      background: rgba(18, 17, 24, .08);
+      color: #121118;
+      opacity: 0;
+      transition: opacity .25s ease, background-color .25s ease;
+    }
+
+    .archive-row:hover .archive-copy-hint,
+    .archive-row:focus-within .archive-copy-hint,
+    .archive-row.is-copied .archive-copy-hint {
+      opacity: 1;
+    }
+
+    .archive-row.is-copied .archive-copy-hint {
+      background: #121118;
+      color: #edeae2;
+    }
+
+    .archive-date {
+      font-size: max(10px, .78vw);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: rgba(18, 17, 24, .68);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* 04 CONTACT */
+    #story-contact {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      padding: 14vh 8% 5vh 14%;
+      background: var(--base);
+      border-top: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color .45s ease;
+    }
+
+    .contact-top {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .contact-lead-tag {
+      font-size: max(9px, .74vw);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .contact-collab {
+      font-size: clamp(22px, 2.8vw, 40px);
+      font-weight: 400;
+      margin-bottom: 12px;
+    }
+
+    .contact-email-plain {
+      font-size: max(11px, .9vw);
+      color: var(--mute);
+      text-decoration: none;
+    }
+
+    .contact-email-plain:hover {
+      color: var(--txt);
+    }
+
+    .contact-link-list {
+      border-top: 1px solid var(--border);
+    }
+
+    .contact-row-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 6px;
+      border-bottom: 1px solid var(--border);
+      color: var(--txt);
+      text-decoration: none;
+      font-size: max(11px, .9vw);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      transition: color .25s ease, border-color .3s ease, padding-left .3s var(--ease);
+    }
+
+    .contact-row-link:hover,
+    .contact-row-link:focus-visible {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      padding-left: 14px;
+      outline: none;
+    }
+
+    .contact-word-wrap {
+      width: 100%;
+      text-align: center;
+      overflow: hidden;
+      padding: 2vh 0;
+    }
+
+    #contact-connect {
+      font-size: clamp(72px, 19vw, 290px);
+      color: var(--accent);
+      display: inline-block;
+      transition: color .45s ease;
+      will-change: transform;
+    }
+
+    .story-footer {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: max(9px, .72vw);
+      letter-spacing: .08em;
       text-transform: uppercase;
       color: var(--mute);
     }
 
     @media (max-width: 899px) {
-      .projects-top {
-        padding: 0 6vw 20px;
-      }
-
-      .projects-track {
-        flex-direction: column;
-        width: 100%;
-        gap: 42px;
-      }
-
-      .project-slide {
-        width: 100%;
-        padding: 0 6vw;
-        flex-direction: column;
-        gap: 20px;
-      }
-
-      .project-cover {
-        width: min(260px, 72vw);
-        max-height: 44vh;
-      }
-    }
-
-    @media (max-width: 759px) {
-      #chapter-rail {
-        display: none;
-      }
-
-      #back-to-top {
-        right: 4%;
-        bottom: 18%;
-      }
-
-      .chapter {
-        padding: 11vh 6vw 9vh;
-      }
-
-      .about-grid,
-      .about-cards,
-      .skills-groups {
-        grid-template-columns: 1fr;
-      }
-
-      .about-photo-frame {
-        max-width: 280px;
-      }
-
-      .projects-top {
-        padding: 0 6vw 20px;
-      }
-
-      .projects-track {
-        flex-direction: column;
-        width: 100%;
-        gap: 42px;
-      }
-
-      .project-slide {
-        width: 100%;
-        padding: 0 6vw;
-        flex-direction: column;
-        gap: 20px;
-      }
-
-      .project-cover {
-        width: min(260px, 72vw);
-        max-height: 44vh;
-      }
-
-      .marquee-wrap {
-        width: 100%;
-      }
-
-      .timeline-rail,
-      .timeline-fill {
-        left: 14px;
-      }
-
-      .timeline-item,
-      .timeline-item:nth-child(odd),
-      .timeline-item:nth-child(even) {
-        width: 100%;
+      #story-nav {
         left: 0;
-        text-align: left;
-        padding: 12px 0 12px 38px;
+        right: 0;
+        top: auto;
+        bottom: 0;
+        transform: none;
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 10px 8px;
+        background: rgba(15, 14, 20, .92);
+        border-top: 1px solid var(--border);
+        backdrop-filter: blur(10px);
+        gap: 4px;
       }
 
-      .timeline-item:nth-child(odd) .timeline-dot,
-      .timeline-item:nth-child(even) .timeline-dot {
-        left: 8.5px;
-        right: auto;
+      #story-nav.is-light-mode {
+        background: rgba(237, 234, 226, .94);
+        border-top-color: rgba(18, 17, 24, .16);
+      }
+
+      .story-nav-link {
+        font-size: 9px;
+        padding: 4px 6px;
+        gap: 5px;
+      }
+
+      #story-hud {
+        top: 14px;
+        right: 14px;
+        font-size: 8px;
+      }
+
+      .about-story-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 20px;
+      }
+
+      .work-frame-box {
+        width: 78%;
+        height: 46vh;
+        margin-top: -10vh;
+      }
+
+      .work-meta-right {
+        right: 6%;
+        top: auto;
+        bottom: 20%;
+        transform: none;
+        width: 88%;
+        text-align: left;
+      }
+
+      .work-title-slide {
+        align-items: flex-start;
+      }
+
+      .work-bottom-left {
+        left: 6%;
+        bottom: 13%;
+        max-width: 88%;
+      }
+
+      .work-bl-slide {
+        white-space: normal;
+      }
+
+      .work-bottom-right {
+        right: 6%;
+        bottom: 7.5%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 88%;
+      }
+
+      #story-archive {
+        padding: 12vh 6% 12vh;
+      }
+
+      .archive-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 16px 10px;
+      }
+
+      .archive-date {
+        text-align: left;
+      }
+
+      #story-contact {
+        padding: 12vh 6% 10vh;
+      }
+
+      .contact-top {
+        grid-template-columns: 1fr;
+        gap: 28px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .intro-word,
-      .about-line,
-      .edu-exp-card,
-      .verdict-pill,
-      .timeline-card,
-      .timeline-date,
-      .contact-headline {
-        opacity: 1 !important;
+      #about-band,
+      #about-display-word,
+      #about-portrait-wrap,
+      .about-story-row,
+      #work-bg-2,
+      #work-frame-2,
+      #work-title-2,
+      #work-bl-2,
+      #contact-connect {
         transform: none !important;
+        transition: none !important;
+        animation: none !important;
       }
 
-      .timeline-fill {
-        transform: translateX(-50%) scaleY(1) !important;
+      #about-portrait-wrap {
+        position: relative;
+        left: auto;
+        top: auto;
+        margin: 24px auto;
+      }
+
+      #about-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .about-story-row {
+        position: relative;
+        opacity: 1 !important;
+      }
+
+      #story-work {
+        height: auto;
+      }
+
+      #work-frame-2 {
+        clip-path: none;
+        position: relative;
       }
     }
   </style>
@@ -1767,20 +1749,17 @@
   <button id="nav-lab" class="nav-item ui-text nav-link" type="button">CV.2026</button>
   <button id="nav-grid" class="nav-item ui-text nav-link" type="button">LIST/GRID</button>
 
-  <div id="scroll-progress" aria-hidden="true"></div>
-
-  <nav id="chapter-rail" aria-label="Chapter navigation">
-    <div id="chapter-current">00 · HERO</div>
-    <ul class="rail-links">
-      <li><a class="rail-link" href="#about">About</a></li>
-      <li><a class="rail-link" href="#projects">Projects</a></li>
-      <li><a class="rail-link" href="#skills">Skills</a></li>
-      <li><a class="rail-link" href="#certifications">Certifications</a></li>
-      <li><a class="rail-link" href="#contact">Contact</a></li>
-    </ul>
+  <nav id="story-nav" aria-label="Scroll story navigation">
+    <a class="story-nav-link is-active" href="#story-about"><span class="story-nav-chip"></span>01 INFO</a>
+    <a class="story-nav-link" href="#story-work"><span class="story-nav-chip"></span>02 WORK</a>
+    <a class="story-nav-link" href="#story-archive"><span class="story-nav-chip"></span>03 ARCHIVE</a>
+    <a class="story-nav-link" href="#story-contact"><span class="story-nav-chip"></span>04 CONTACT</a>
   </nav>
 
-  <button id="back-to-top" type="button" aria-label="Back to top">↑ TOP</button>
+  <aside id="story-hud" aria-label="Status and local time">
+    <div>JITHU JOBY / CYBERSECURITY STUDENT</div>
+    <div class="hud-clock" id="hud-clock">[IST] --:-- -- · --- --, ----</div>
+  </aside>
 
   <button id="logo-wrap" type="button" title="Back to Top">
     <svg id="logo-svg" viewBox="0 0 40 46" fill="none" stroke="#e7e4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -1843,241 +1822,155 @@
     <button class="pal-btn" data-pal="BLUE" type="button">BLUE</button>
   </div>
 
-  <main id="chapters">
-    <!-- Chapter 1: Intro -->
-    <section id="intro" class="chapter chapter-intro" data-chapter="01 · INTRO" aria-label="Introduction">
-      <div class="intro-inner">
-        <div class="chapter-eyebrow">01 // INTRO</div>
-        <h2 class="intro-statement" id="intro-statement">
-          First-year cybersecurity student. Learning ethical hacking. Building against fake news. Editing for the developer community.
-        </h2>
-      </div>
-    </section>
-
-    <!-- Chapter 2: About -->
-    <section id="about" class="chapter chapter-about" data-chapter="02 · ABOUT" aria-label="About">
-      <div class="chapter-eyebrow">02 // ABOUT</div>
-      <h2 class="chapter-heading">PROFILE &amp; BACKGROUND</h2>
-      <div class="about-grid">
-        <div class="about-photo-frame" id="about-photo">
+  <main id="story">
+    <!-- 01 INFO — ABOUT BAND -->
+    <section id="story-about" aria-label="About">
+      <div id="about-band">
+        <div class="display-blackletter" id="about-display-word" aria-hidden="true">About</div>
+        <div id="about-portrait-wrap">
           <img src="./assets/portrait.jpg" alt="Jithu Joby" loading="lazy" decoding="async" />
         </div>
-        <div class="about-lines">
-          <p class="about-line">First-year B.Tech Cybersecurity student at Amal Jyothi College of Engineering, based in Kannur, Kerala, India.</p>
-          <p class="about-line">Learning C programming and ethical hacking tools on Kali Linux.</p>
-          <p class="about-line">Taking part in hackathons and building projects around fake-news detection.</p>
-          <p class="about-line">Also working on video editing and media for my college developer community.</p>
+        <div id="about-rows">
+          <article class="about-story-row" data-about-row="0">
+            <div class="about-row-idx">[01]</div>
+            <h2 class="about-row-title">Education</h2>
+            <p class="about-row-desc">B.Tech, Computer Science &amp; Engineering (Cyber Security) — Amal Jyothi College of Engineering, first year (ongoing).</p>
+          </article>
+          <article class="about-story-row" data-about-row="1">
+            <div class="about-row-idx">[02]</div>
+            <h2 class="about-row-title">Experience</h2>
+            <p class="about-row-desc">Media Team Member — Google Developer Group, Amal Jyothi College of Engineering (GDG AJCE), 2026–27.</p>
+          </article>
+          <article class="about-story-row" data-about-row="2">
+            <div class="about-row-idx">[03]</div>
+            <h2 class="about-row-title">Skills</h2>
+            <p class="about-row-desc">Learning: C Programming, Kali Linux · Video &amp; Media: CapCut, DaVinci Resolve, After Effects · Languages: English, Malayalam.</p>
+          </article>
         </div>
-      </div>
-      <div class="about-cards">
-        <article class="edu-exp-card">
-          <div class="card-tag">EDUCATION</div>
-          <h3 class="card-title">B.Tech, Computer Science &amp; Engineering (Cyber Security)</h3>
-          <p class="card-meta">Amal Jyothi College of Engineering · First year (ongoing)</p>
-        </article>
-        <article class="edu-exp-card">
-          <div class="card-tag">EXPERIENCE</div>
-          <h3 class="card-title">Media Team Member</h3>
-          <p class="card-meta">Google Developer Group, Amal Jyothi College of Engineering (GDG AJCE) · 2026–27</p>
-        </article>
       </div>
     </section>
 
-    <!-- Chapter 3: Projects (Horizontal Scroll) -->
-    <section id="projects" class="chapter chapter-projects" data-chapter="03 · PROJECTS" aria-label="Projects">
-      <div class="projects-shell" id="projects-shell">
-        <div class="projects-top">
-          <div>
-            <div class="chapter-eyebrow">03 // PROJECTS</div>
-            <h2 class="chapter-heading" style="margin-bottom:0;">SELECTED WORK</h2>
+    <!-- 02 WORK — PINNED FULL-VIEWPORT PROJECT SLIDES -->
+    <section id="story-work" aria-label="Work">
+      <div class="work-backdrop" id="work-bg-1" aria-hidden="true">
+        <img src="./assets/factora.jpg" alt="" loading="lazy" decoding="async" />
+      </div>
+      <div class="work-backdrop" id="work-bg-2" aria-hidden="true">
+        <img src="./assets/cosmo-pulse.jpg" alt="" loading="lazy" decoding="async" />
+      </div>
+
+      <div class="work-stage">
+        <div class="work-frame-box">
+          <img class="work-frame-img" id="work-frame-1" src="./assets/factora.jpg" alt="Factora AI Fake-News Detection" loading="lazy" decoding="async" />
+          <img class="work-frame-img" id="work-frame-2" src="./assets/cosmo-pulse.jpg" alt="Cosmo Pulse NASA Space Apps Challenge" loading="lazy" decoding="async" />
+        </div>
+      </div>
+
+      <div class="work-meta-right">
+        <div class="work-title-stack">
+          <div class="work-title-slide" id="work-title-1">
+            <span class="work-idx">[01]</span>
+            <h2 class="work-name">FACTORA</h2>
           </div>
-          <div class="proj-progress-wrap">
-            <span id="proj-progress-label">01 / 02 · FACTORA</span>
-            <div class="proj-progress-track"><div class="proj-progress-fill" id="proj-progress-fill"></div></div>
+          <div class="work-title-slide" id="work-title-2">
+            <span class="work-idx">[02]</span>
+            <h2 class="work-name">COSMO PULSE</h2>
           </div>
         </div>
+      </div>
 
-        <div class="projects-track" id="projects-track">
-          <article class="project-slide">
-            <div class="project-cover">
-              <img src="./assets/factora.jpg" alt="Factora AI Fake-News Detection" loading="lazy" decoding="async" />
-            </div>
-            <div class="project-body">
-              <div class="project-num">PROJECT 01 // GROUP CLASS PROJECT</div>
-              <h3 class="project-name">FACTORA: AI FAKE-NEWS DETECTION</h3>
-              <div class="project-role">Role: Backend development &amp; writing the project pitch</div>
-              <p class="project-desc">AI tool where the user pastes a news claim or article and receives a verdict with supporting evidence.</p>
-              <div class="verdict-row" id="factora-verdicts">
-                <span class="verdict-pill">Supported</span>
-                <span class="verdict-pill">Partially Supported</span>
-                <span class="verdict-pill">Unverified</span>
-                <span class="verdict-pill">Contradicted</span>
+      <div class="work-bottom-left">
+        <div class="work-bl-slide" id="work-bl-1">Backend development &amp; project pitch</div>
+        <div class="work-bl-slide" id="work-bl-2">Hackathon team project · Galactic Problem Solver · 14–15 Nov 2026</div>
+      </div>
+
+      <div class="work-bottom-right">
+        <div class="work-tags" id="work-tags">AI · FAKE-NEWS DETECTION</div>
+        <button class="work-view-btn" id="work-view-btn" type="button">VIEW PROJECT [+]</button>
+      </div>
+    </section>
+
+    <!-- 03 ARCHIVE — LIGHT EDITORIAL CERTIFICATIONS -->
+    <section id="story-archive" aria-label="Archive Certifications">
+      <div class="display-blackletter archive-watermark" aria-hidden="true">A</div>
+      <div class="archive-inner">
+        <div class="archive-eyebrow">03 // ARCHIVE</div>
+        <h2 class="archive-heading">CERTIFICATIONS</h2>
+        <div class="archive-list">
+          <article class="archive-row is-copyable" tabindex="0" data-copy="6ad61d92b909f7486e9a284c" role="button" aria-label="Copy C3SA Credential ID">
+            <div class="archive-idx">[01]</div>
+            <div>
+              <div class="archive-title">CWL Certified Cybersecurity Analyst (C3SA)</div>
+              <div class="archive-issuer">
+                <span>Cyber Warfare Lab · ID: 6ad61d92b909f7486e9a284c</span>
+                <span class="archive-copy-hint">Click to copy ID</span>
               </div>
             </div>
+            <div class="archive-date">19 Oct 2026</div>
           </article>
 
-          <article class="project-slide">
-            <div class="project-cover">
-              <img src="./assets/cosmo-pulse.jpg" alt="Cosmo Pulse NASA Space Apps Challenge" loading="lazy" decoding="async" />
+          <article class="archive-row is-copyable" tabindex="0" data-copy="ASBK-WS26-02AC4EF7B5" role="button" aria-label="Copy TCCN Navigator Credential ID">
+            <div class="archive-idx">[02]</div>
+            <div>
+              <div class="archive-title">TCCN Certified Cybersecurity Navigator</div>
+              <div class="archive-issuer">
+                <span>Tap Globe Academy · ID: ASBK-WS26-02AC4EF7B5</span>
+                <span class="archive-copy-hint">Click to copy ID</span>
+              </div>
             </div>
-            <div class="project-body">
-              <div class="project-num">PROJECT 02 // NASA SPACE APPS CHALLENGE</div>
-              <h3 class="project-name">COSMO PULSE</h3>
-              <div class="project-role">Hackathon Team Project · Galactic Problem Solver · 14–15 Nov 2026</div>
-              <p class="project-desc">Team project for the astronaut health monitoring challenge. Took part in planning the project with teammates.</p>
+            <div class="archive-date">1 Nov 2026</div>
+          </article>
+
+          <article class="archive-row">
+            <div class="archive-idx">[03]</div>
+            <div>
+              <div class="archive-title">Kerala Police Cyber First Responder</div>
+              <div class="archive-issuer"><span>Kerala Police · Awareness Programme &amp; Cyber Safety Pledge</span></div>
             </div>
+            <div class="archive-date">2026</div>
+          </article>
+
+          <article class="archive-row">
+            <div class="archive-idx">[04]</div>
+            <div>
+              <div class="archive-title">Gemini Certified Student (University)</div>
+              <div class="archive-issuer"><span>Google for Education · Valid through 05/09/2029</span></div>
+            </div>
+            <div class="archive-date">05/09/2026</div>
+          </article>
+
+          <article class="archive-row">
+            <div class="archive-idx">[05]</div>
+            <div>
+              <div class="archive-title">NASA Space Apps Challenge — Galactic Problem Solver</div>
+              <div class="archive-issuer"><span>NASA Space Apps Challenge</span></div>
+            </div>
+            <div class="archive-date">14–15 Nov 2026</div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Chapter 4: Skills -->
-    <section id="skills" class="chapter chapter-skills" data-chapter="04 · SKILLS" aria-label="Skills">
-      <div class="chapter-eyebrow">04 // SKILLS</div>
-      <h2 class="chapter-heading">STACK &amp; TOOLS</h2>
-
-      <div class="skills-groups">
-        <div class="skill-group">
-          <h3>Learning</h3>
-          <p>C Programming · Kali Linux</p>
+    <!-- 04 CONTACT -->
+    <section id="story-contact" aria-label="Contact">
+      <div class="contact-top">
+        <div>
+          <div class="contact-lead-tag">04 // CONTACT</div>
+          <h2 class="contact-collab">Let's collaborate</h2>
+          <a class="contact-email-plain" href="mailto:jithujoby2008@gmail.com" target="_blank" rel="noopener">jithujoby2008@gmail.com</a>
         </div>
-        <div class="skill-group">
-          <h3>Video &amp; Media Editing</h3>
-          <p>CapCut · DaVinci Resolve · After Effects</p>
-        </div>
-        <div class="skill-group">
-          <h3>Languages</h3>
-          <p>English · Malayalam</p>
+        <div class="contact-link-list">
+          <a class="contact-row-link" href="mailto:jithujoby2008@gmail.com" target="_blank" rel="noopener"><span>EMAIL</span><span>↗</span></a>
+          <a class="contact-row-link" href="https://linkedin.com/in/jithu-joby-5b0a51426" target="_blank" rel="noopener"><span>LINKEDIN</span><span>↗</span></a>
+          <a class="contact-row-link" href="https://github.com/jithujoby2030-cyber" target="_blank" rel="noopener"><span>GITHUB</span><span>↗</span></a>
         </div>
       </div>
 
-      <div class="marquee-wrap" aria-hidden="true">
-        <div class="marquee-row" data-marquee-dir="1">
-          <div class="marquee-track">
-            <span class="marquee-item">C Programming</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">Kali Linux</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">CapCut</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">DaVinci Resolve</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">After Effects</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">English</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">Malayalam</span><span class="marquee-sep">◆</span>
-          </div>
-          <div class="marquee-track">
-            <span class="marquee-item">C Programming</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">Kali Linux</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">CapCut</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">DaVinci Resolve</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">After Effects</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">English</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">Malayalam</span><span class="marquee-sep">◆</span>
-          </div>
-        </div>
-
-        <div class="marquee-row" data-marquee-dir="-1">
-          <div class="marquee-track">
-            <span class="marquee-item">After Effects</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">DaVinci Resolve</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">CapCut</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">Kali Linux</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">C Programming</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">Malayalam</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">English</span><span class="marquee-sep">◆</span>
-          </div>
-          <div class="marquee-track">
-            <span class="marquee-item">After Effects</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">DaVinci Resolve</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">CapCut</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">Kali Linux</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">C Programming</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">Malayalam</span><span class="marquee-sep">◆</span>
-            <span class="marquee-item">English</span><span class="marquee-sep">◆</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Chapter 5: Certifications -->
-    <section id="certifications" class="chapter chapter-certs" data-chapter="05 · CERTIFICATIONS" aria-label="Certifications">
-      <div class="chapter-eyebrow">05 // CERTIFICATIONS</div>
-      <h2 class="chapter-heading">VERIFIED CREDENTIALS</h2>
-
-      <div class="timeline" id="cert-timeline">
-        <div class="timeline-rail" aria-hidden="true"></div>
-        <div class="timeline-fill" id="timeline-fill" aria-hidden="true"></div>
-
-        <article class="timeline-item">
-          <div class="timeline-dot" aria-hidden="true"></div>
-          <div class="timeline-card">
-            <div class="timeline-date">19 Oct 2026</div>
-            <h3 class="timeline-title">CWL Certified Cybersecurity Analyst (C3SA)</h3>
-            <div class="timeline-issuer">
-              Cyber Warfare Lab ·
-              <button type="button" class="cv-copy-id" data-copy="6ad61d92b909f7486e9a284c" title="Copy credential ID">
-                ID: 6ad61d92b909f7486e9a284c<span class="cv-copied-tip">Copied</span>
-              </button>
-            </div>
-          </div>
-        </article>
-
-        <article class="timeline-item">
-          <div class="timeline-dot" aria-hidden="true"></div>
-          <div class="timeline-card">
-            <div class="timeline-date">1 Nov 2026</div>
-            <h3 class="timeline-title">TCCN Certified Cybersecurity Navigator</h3>
-            <div class="timeline-issuer">
-              Tap Globe Academy ·
-              <button type="button" class="cv-copy-id" data-copy="ASBK-WS26-02AC4EF7B5" title="Copy credential ID">
-                ID: ASBK-WS26-02AC4EF7B5<span class="cv-copied-tip">Copied</span>
-              </button>
-            </div>
-          </div>
-        </article>
-
-        <article class="timeline-item">
-          <div class="timeline-dot" aria-hidden="true"></div>
-          <div class="timeline-card">
-            <div class="timeline-date">2026</div>
-            <h3 class="timeline-title">Kerala Police Cyber First Responder</h3>
-            <div class="timeline-issuer">Kerala Police · Awareness Programme &amp; Cyber Safety Pledge</div>
-          </div>
-        </article>
-
-        <article class="timeline-item">
-          <div class="timeline-dot" aria-hidden="true"></div>
-          <div class="timeline-card">
-            <div class="timeline-date">05/09/2026</div>
-            <h3 class="timeline-title">Gemini Certified Student (University)</h3>
-            <div class="timeline-issuer">Google for Education · Valid through 05/09/2029</div>
-          </div>
-        </article>
-
-        <article class="timeline-item">
-          <div class="timeline-dot" aria-hidden="true"></div>
-          <div class="timeline-card">
-            <div class="timeline-date">14–15 Nov 2026</div>
-            <h3 class="timeline-title">NASA Space Apps Challenge — Galactic Problem Solver</h3>
-            <div class="timeline-issuer">NASA Space Apps Challenge</div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- Chapter 6: Contact -->
-    <section id="contact" class="chapter chapter-contact" data-chapter="06 · CONTACT" aria-label="Contact">
-      <div class="contact-main">
-        <div class="chapter-eyebrow">06 // CONTACT</div>
-        <h2 class="contact-headline" id="contact-headline">Let's talk</h2>
-        <div class="contact-links">
-          <a class="mag-btn" href="mailto:jithujoby2008@gmail.com" target="_blank" rel="noopener">jithujoby2008@gmail.com ↗</a>
-          <a class="mag-btn" href="https://linkedin.com/in/jithu-joby-5b0a51426" target="_blank" rel="noopener">LinkedIn ↗</a>
-          <a class="mag-btn" href="https://github.com/jithujoby2030-cyber" target="_blank" rel="noopener">GitHub ↗</a>
-        </div>
+      <div class="contact-word-wrap">
+        <div class="display-blackletter" id="contact-connect">Connect</div>
       </div>
 
-      <footer class="chapter-footer">
-        <span>JITHU JOBY · KANNUR, KERALA</span>
-        <span>©2026</span>
-      </footer>
+      <footer class="story-footer">JITHU JOBY · KANNUR, KERALA ©2026</footer>
     </section>
   </main>
 
@@ -2794,14 +2687,12 @@
         });
         overlayEl.classList.add('is-open');
         overlayEl.setAttribute('aria-hidden', 'false');
-        if (lenisInstance) lenisInstance.stop();
         blip(440);
       }
 
       function closeOverlay() {
         overlayEl.classList.remove('is-open');
         overlayEl.setAttribute('aria-hidden', 'true');
-        if (lenisInstance) lenisInstance.start();
       }
 
       let cvObserver = null;
@@ -2859,7 +2750,6 @@
         prevBodyOverflow = document.body.style.overflow;
         document.documentElement.style.overflow = 'hidden';
         document.body.style.overflow = 'hidden';
-        if (lenisInstance) lenisInstance.stop();
 
         resetCvAnimations();
         cvOverlay.classList.add('is-open');
@@ -2877,7 +2767,6 @@
         cvOverlay.setAttribute('aria-hidden', 'true');
         document.documentElement.style.overflow = prevHtmlOverflow;
         document.body.style.overflow = prevBodyOverflow;
-        if (lenisInstance) lenisInstance.start();
 
         setTimeout(() => {
           if (!cvOverlay.classList.contains('is-open')) {
@@ -2942,22 +2831,17 @@
       applyTheme('GREEN');
 
       const logoWrapBtn = document.getElementById('logo-wrap');
-      const scrollProgressEl = document.getElementById('scroll-progress');
-      const chapterRailEl = document.getElementById('chapter-rail');
-      const chapterCurrentEl = document.getElementById('chapter-current');
-      const backToTopBtn = document.getElementById('back-to-top');
-      const heroScrollCueEl = document.getElementById('hero-scroll-cue');
-      const railLinkEls = Array.from(document.querySelectorAll('.rail-link'));
-      let lenisInstance = null;
+      const storyNavEl = document.getElementById('story-nav');
+      const storyHudEl = document.getElementById('story-hud');
+      const hudClockEl = document.getElementById('hud-clock');
+      const storyNavLinks = Array.from(document.querySelectorAll('.story-nav-link'));
 
       function inHeroZone() {
         return window.scrollY < window.innerHeight * 0.45;
       }
 
       function scrollToTarget(dest) {
-        if (lenisInstance) {
-          lenisInstance.scrollTo(dest, { duration: 1.1 });
-        } else if (typeof dest === 'number') {
+        if (typeof dest === 'number') {
           window.scrollTo({ top: dest, behavior: 'smooth' });
         } else {
           const el = document.querySelector(dest);
@@ -2966,8 +2850,7 @@
       }
 
       logoWrapBtn.addEventListener('click', () => scrollToTarget(0));
-      backToTopBtn.addEventListener('click', () => scrollToTarget(0));
-      railLinkEls.forEach((link) => {
+      storyNavLinks.forEach((link) => {
         link.addEventListener('click', (e) => {
           const href = link.getAttribute('href');
           if (href && href.startsWith('#')) {
@@ -3211,35 +3094,52 @@
         renderer.render(postScene, camera);
       }
 
-      // Copy-on-click for Credential IDs in Certifications chapter (and CV overlay)
-      document.querySelectorAll('#cert-timeline .cv-copy-id').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const val = btn.dataset.copy || '';
+      // Live IST clock for top-right persistent HUD
+      function updateIstClock() {
+        if (!hudClockEl) return;
+        const now = new Date();
+        const timeStr = new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        }).format(now).toUpperCase();
+        const dateStr = new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        }).format(now).toUpperCase();
+        hudClockEl.textContent = `[IST] ${timeStr} · ${dateStr}`;
+      }
+      updateIstClock();
+      setInterval(updateIstClock, 15000);
+
+      // Copy-on-click for Credential IDs in Archive section
+      document.querySelectorAll('#story-archive .archive-row.is-copyable').forEach((row) => {
+        const hint = row.querySelector('.archive-copy-hint');
+        const copyId = () => {
+          const val = row.dataset.copy || '';
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(val).catch(() => {});
           }
-          btn.classList.add('is-copied');
+          row.classList.add('is-copied');
+          if (hint) hint.textContent = 'Copied';
           showToast(`COPIED CREDENTIAL ID · ${val}`);
           blip(1400);
-          setTimeout(() => btn.classList.remove('is-copied'), 1400);
+          setTimeout(() => {
+            row.classList.remove('is-copied');
+            if (hint) hint.textContent = 'Click to copy ID';
+          }, 1500);
+        };
+        row.addEventListener('click', copyId);
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            copyId();
+          }
         });
       });
-
-      // Magnetic hover effect on Contact buttons
-      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!reducedMotion) {
-        document.querySelectorAll('.mag-btn').forEach((btn) => {
-          btn.addEventListener('pointermove', (e) => {
-            const rect = btn.getBoundingClientRect();
-            const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.28;
-            const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.28;
-            btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-          });
-          btn.addEventListener('pointerleave', () => {
-            btn.style.transform = 'translate3d(0, 0, 0)';
-          });
-        });
-      }
 
       // Ensure page always starts at top (no offset on load)
       if ('scrollRestoration' in history) {
@@ -3247,331 +3147,212 @@
       }
       window.scrollTo(0, 0);
 
-      // Initialize Lenis + GSAP ScrollTrigger chapters
-      function initScrollChapters() {
-        const introEl = document.getElementById('intro-statement');
-        const words = introEl.textContent.trim().split(/\s+/);
-        introEl.innerHTML = words.map((w) => `<span class="intro-word">${w}</span>`).join(' ');
+      // VIEW PROJECT [+] button opens existing ITEM 01 panel on the active project
+      let activeWorkExpIndex = 1; // 1 = Factora, 3 = Cosmo Pulse
+      const workViewBtn = document.getElementById('work-view-btn');
+      const workTagsEl = document.getElementById('work-tags');
+      if (workViewBtn) {
+        workViewBtn.addEventListener('click', () => {
+          openOverlay(activeWorkExpIndex);
+        });
+      }
 
-        const projectsShell = document.getElementById('projects-shell');
-        const projectsTrack = document.getElementById('projects-track');
-        const syncShellWidth = () => {
-          if (projectsShell) {
-            projectsShell.style.setProperty('--shell-w', `${projectsShell.clientWidth}px`);
-          }
-        };
-        syncShellWidth();
-        window.addEventListener('resize', syncShellWidth, { passive: true });
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        const updateProgressAndRail = () => {
-          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-          const pct = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-          scrollProgressEl.style.transform = `scaleX(${pct})`;
-          const pastHero = window.scrollY > window.innerHeight * 0.35;
-          chapterRailEl.classList.toggle('is-visible', pastHero);
-          backToTopBtn.classList.toggle('is-visible', pastHero);
+      function setStoryNavActive(id) {
+        storyNavLinks.forEach((link) => {
+          link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
+        });
+      }
+
+      function setStoryLightMode(isLight) {
+        storyNavEl.classList.toggle('is-light-mode', isLight);
+        storyHudEl.classList.toggle('is-light-mode', isLight);
+      }
+
+      // Initialize GSAP + ScrollTrigger scroll story (below the untouched hero)
+      function initScrollStory() {
+        const updateHeroPointer = () => {
+          const pastHero = window.scrollY > window.innerHeight * 0.65;
           canvas.style.pointerEvents = pastHero ? 'none' : 'auto';
         };
-        window.addEventListener('scroll', updateProgressAndRail, { passive: true });
-        updateProgressAndRail();
+        window.addEventListener('scroll', updateHeroPointer, { passive: true });
+        updateHeroPointer();
 
         if (reducedMotion || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
-          document.querySelectorAll('.timeline-item').forEach((el) => el.classList.add('is-lit'));
+          window.addEventListener('scroll', () => {
+            const show = window.scrollY > window.innerHeight * 0.75;
+            storyNavEl.classList.toggle('is-visible', show);
+            storyHudEl.classList.toggle('is-visible', show);
+          }, { passive: true });
           return;
         }
 
         gsap.registerPlugin(ScrollTrigger);
         ScrollTrigger.config({ ignoreMobileResize: true });
 
-        let scrollVelocity = 0;
-        if (typeof Lenis !== 'undefined') {
-          lenisInstance = new Lenis({ lerp: 0.1, smoothWheel: true });
-          lenisInstance.on('scroll', (e) => {
-            scrollVelocity = e.velocity || 0;
-            ScrollTrigger.update();
-            updateProgressAndRail();
-          });
-          gsap.ticker.add((time) => {
-            lenisInstance.raf(time * 1000);
-          });
-          gsap.ticker.lagSmoothing(0);
-        }
-
         const EASE = 'power3.out';
-        const isMobile = window.innerWidth < 760;
-
-        // Hero video & chrome scale down + fade out as Intro takes over
-        const heroFadeEls = ['#card-labels', '#hero-title', '#rule', '#foot-hub', '#foot-name', '#foot-copy', '#hero-scroll-cue'];
-        gsap.to('#cross-wrap', {
-          scale: 0.62,
-          opacity: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#intro',
-            start: 'top bottom',
-            end: 'top 25%',
-            scrub: true
-          }
-        });
-        gsap.to(heroFadeEls, {
-          opacity: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#intro',
-            start: 'top bottom',
-            end: 'top 35%',
-            scrub: true
-          }
-        });
-        gsap.to('#stage', {
-          opacity: 0.24,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#intro',
-            start: 'top bottom',
-            end: 'top top',
-            scrub: true
-          }
-        });
-
-        // Side rail active chapter tracking
-        document.querySelectorAll('#chapters > .chapter').forEach((sec) => {
-          ScrollTrigger.create({
-            trigger: sec,
-            start: 'top 45%',
-            end: 'bottom 45%',
-            onEnter: () => setActiveChapter(sec),
-            onEnterBack: () => setActiveChapter(sec)
-          });
-        });
-
-        function setActiveChapter(sec) {
-          chapterCurrentEl.textContent = sec.dataset.chapter || '00 · HERO';
-          railLinkEls.forEach((link) => {
-            link.classList.toggle('is-active', link.getAttribute('href') === `#${sec.id}`);
-          });
-        }
-
-        // 1. Intro chapter: pinned word-by-word reveal
-        const introWords = gsap.utils.toArray('.intro-word');
-        gsap.set(introWords, { opacity: 0.16 });
-        gsap.to(introWords, {
-          opacity: 1,
-          stagger: 0.12,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#intro',
-            start: 'top top',
-            end: '+=115%',
-            pin: true,
-            pinSpacing: true,
-            scrub: true
-          }
-        });
-
-        // 2. About chapter: clip-path reveal + parallax + profile lines + education/experience cards
-        gsap.fromTo('#about-photo',
-          { clipPath: 'inset(100% 0% 0% 0%)', opacity: 0.2 },
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            opacity: 1,
-            duration: 1.0,
-            ease: EASE,
-            scrollTrigger: { trigger: '#about', start: 'top 72%', once: true }
-          }
-        );
-
-        gsap.to('#about-photo img', {
-          yPercent: isMobile ? 3 : 8,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#about',
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true
-          }
-        });
-
-        gsap.from('.about-line', {
-          opacity: 0,
-          y: 22,
-          stagger: 0.14,
-          duration: 0.75,
-          ease: EASE,
-          scrollTrigger: { trigger: '#about', start: 'top 68%', once: true }
-        });
-
-        gsap.from('.edu-exp-card', {
-          opacity: 0,
-          y: 36,
-          stagger: 0.18,
-          duration: 0.8,
-          ease: EASE,
-          scrollTrigger: { trigger: '.about-cards', start: 'top 82%', once: true }
-        });
-
-        // 3. Projects chapter: horizontal scroll on desktop, vertical stack on mobile
-        const verdicts = gsap.utils.toArray('#factora-verdicts .verdict-pill');
-        gsap.from(verdicts, {
-          opacity: 0,
-          scale: 0.82,
-          y: 12,
-          stagger: 0.14,
-          duration: 0.55,
-          ease: EASE,
-          scrollTrigger: { trigger: '#projects', start: 'top 65%', once: true }
-        });
-
-        const projLabel = document.getElementById('proj-progress-label');
-        const projFill = document.getElementById('proj-progress-fill');
         const mm = gsap.matchMedia();
 
-        mm.add('(min-width: 900px)', () => {
-          syncShellWidth();
-          gsap.to(projectsTrack, {
-            x: () => -Math.max(0, projectsTrack.scrollWidth - projectsShell.clientWidth),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: projectsShell,
-              start: 'top top',
-              end: () => '+=' + projectsTrack.scrollWidth,
-              pin: true,
-              pinSpacing: true,
-              scrub: true,
-              invalidateOnRefresh: true,
-              onRefreshInit: syncShellWidth,
-              onUpdate: (self) => {
-                const p = self.progress;
-                projFill.style.transform = `scaleX(${0.5 + p * 0.5})`;
-                projLabel.textContent = p < 0.5 ? '01 / 02 · FACTORA' : '02 / 02 · COSMO PULSE';
-              }
+        // Persistent UI appears ONLY after About band covers the hero, fades out on return
+        ScrollTrigger.create({
+          trigger: '#story-about',
+          start: 'top 15%',
+          end: 'max',
+          onEnter: () => {
+            storyNavEl.classList.add('is-visible');
+            storyHudEl.classList.add('is-visible');
+          },
+          onLeaveBack: () => {
+            storyNavEl.classList.remove('is-visible');
+            storyHudEl.classList.remove('is-visible');
+            setStoryLightMode(false);
+          }
+        });
+
+        // Active nav chip tracking across the 4 sections
+        ['story-about', 'story-work', 'story-archive', 'story-contact'].forEach((secId) => {
+          ScrollTrigger.create({
+            trigger: `#${secId}`,
+            start: 'top 45%',
+            end: 'bottom 45%',
+            onEnter: () => {
+              setStoryNavActive(secId);
+              setStoryLightMode(secId === 'story-archive');
+            },
+            onEnterBack: () => {
+              setStoryNavActive(secId);
+              setStoryLightMode(secId === 'story-archive');
             }
           });
         });
 
-        mm.add('(max-width: 899px)', () => {
-          projFill.style.transform = 'scaleX(1)';
-          projLabel.textContent = '02 PROJECTS';
-          gsap.set(projectsTrack, { clearProps: 'transform' });
-          gsap.utils.toArray('#projects-track .project-slide').forEach((slide) => {
-            gsap.from(slide, {
-              opacity: 0,
-              y: 32,
-              duration: 0.75,
-              ease: EASE,
-              scrollTrigger: { trigger: slide, start: 'top 82%', once: true }
-            });
-          });
-        });
-
-        // 4. Skills chapter: scale reveal + opposite-direction marquees boosted by scroll velocity
-        gsap.from('.skill-group', {
-          opacity: 0,
-          scale: 0.94,
-          y: 24,
-          stagger: 0.12,
-          duration: 0.75,
-          ease: EASE,
-          scrollTrigger: { trigger: '#skills', start: 'top 74%', once: true }
-        });
-
-        const marqueeRows = Array.from(document.querySelectorAll('.marquee-row')).map((row) => ({
-          el: row,
-          dir: Number(row.dataset.marqueeDir || 1),
-          x: 0
-        }));
-
-        gsap.ticker.add((_, deltaTime) => {
-          const dtSec = Math.min(0.05, (deltaTime || 16) * 0.001);
-          const boost = Math.min(3.2, Math.abs(scrollVelocity) * 0.06);
-          const speed = (48 + boost * 90) * dtSec;
-          for (const m of marqueeRows) {
-            const half = m.el.scrollWidth * 0.5;
-            if (!half) continue;
-            m.x -= m.dir * speed;
-            if (m.x <= -half) m.x += half;
-            if (m.x > 0) m.x -= half;
-            m.el.style.transform = `translate3d(${m.x.toFixed(1)}px, 0, 0)`;
-          }
-          scrollVelocity *= 0.92;
-        });
-
-        // 5. Certifications chapter: vertical timeline draw + alternating slide-in + dot light-up
-        gsap.to('#timeline-fill', {
-          scaleY: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#cert-timeline',
-            start: 'top 70%',
-            end: 'bottom 65%',
-            scrub: true
-          }
-        });
-
-        document.querySelectorAll('.timeline-item').forEach((item, idx) => {
-          const fromX = isMobile ? 0 : (idx % 2 === 0 ? -42 : 42);
-          const card = item.querySelector('.timeline-card');
-          const dateEl = item.querySelector('.timeline-date');
-          gsap.from(card, {
-            opacity: 0,
-            x: fromX,
-            y: isMobile ? 24 : 0,
-            duration: 0.75,
-            ease: EASE,
-            scrollTrigger: {
-              trigger: item,
-              start: 'top 78%',
-              onEnter: () => item.classList.add('is-lit'),
-              onLeaveBack: () => item.classList.remove('is-lit')
-            }
-          });
-          gsap.from(dateEl, {
-            opacity: 0,
-            duration: 0.6,
-            delay: 0.15,
-            ease: EASE,
-            scrollTrigger: { trigger: item, start: 'top 78%', once: true }
-          });
-        });
-
-        // 6. Contact chapter: headline scale-up + links reveal
-        gsap.fromTo('#contact-headline',
-          { scale: 0.76, opacity: 0.35 },
+        // 1. ABOUT BAND: slides UP over hero, then pinned parallax portrait + 3 sequential rows
+        gsap.fromTo('#about-band',
+          { yPercent: 100 },
           {
-            scale: 1,
-            opacity: 1,
+            yPercent: 0,
             ease: 'none',
             scrollTrigger: {
-              trigger: '#contact',
-              start: 'top 85%',
-              end: 'top 30%',
+              trigger: '#story-about',
+              start: 'top bottom',
+              end: 'top top',
               scrub: true
             }
           }
         );
 
-        gsap.from('.contact-links .mag-btn', {
-          opacity: 0,
-          y: 24,
-          stagger: 0.12,
-          duration: 0.7,
-          ease: EASE,
-          scrollTrigger: { trigger: '.contact-links', start: 'top 86%', once: true }
+        mm.add({ isDesktop: '(min-width: 900px)', isMobile: '(max-width: 899px)' }, (ctx) => {
+          const { isMobile } = ctx.conditions;
+          const aboutEnd = isMobile ? '+=240%' : '+=340%';
+          const workEnd = isMobile ? '+=130%' : '+=180%';
+
+          // Pinned About sequence
+          const aboutRows = gsap.utils.toArray('.about-story-row');
+          const aboutTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: '#about-band',
+              start: 'top top',
+              end: aboutEnd,
+              pin: true,
+              pinSpacing: true,
+              scrub: true,
+              invalidateOnRefresh: true
+            }
+          });
+
+          // "About" brightens from 0.3 -> 1, portrait rises through & exits top while "About" dims
+          aboutTl
+            .to('#about-display-word', { opacity: 1, duration: 0.6, ease: 'none' }, 0)
+            .fromTo('#about-portrait-wrap',
+              { y: '68vh', opacity: 0.9 },
+              { y: '-78vh', opacity: 0.95, duration: 1.6, ease: 'none' },
+              0.2
+            )
+            .to('#about-display-word', { opacity: 0.14, scale: 0.94, duration: 0.8, ease: 'none' }, 1.1);
+
+          // 3 text rows fade in and out one at a time over dimmed "About"
+          aboutRows.forEach((row, idx) => {
+            const tIn = 1.9 + idx * 1.15;
+            aboutTl.fromTo(row,
+              { opacity: 0, y: 28 },
+              { opacity: 1, y: 0, duration: 0.45, ease: 'none' },
+              tIn
+            );
+            if (idx < aboutRows.length - 1) {
+              aboutTl.to(row, { opacity: 0, y: -22, duration: 0.4, ease: 'none' }, tIn + 0.72);
+            }
+          });
+
+          // 2. WORK: pinned clip-path wipe + backdrop cross-fade + title swap
+          const workTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: '#story-work',
+              start: 'top top',
+              end: workEnd,
+              pin: true,
+              pinSpacing: true,
+              scrub: true,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                const isSecond = self.progress >= 0.5;
+                activeWorkExpIndex = isSecond ? 3 : 1;
+                if (workTagsEl) {
+                  workTagsEl.textContent = isSecond ? 'NASA SPACE APPS · HEALTH' : 'AI · FAKE-NEWS DETECTION';
+                }
+              }
+            }
+          });
+
+          workTl
+            .to('#work-frame-2', { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'none' }, 0)
+            .to('#work-bg-2', { opacity: 1, duration: 1, ease: 'none' }, 0)
+            .to('#work-title-1', { opacity: 0, y: -24, duration: 0.45, ease: 'none' }, 0.25)
+            .to('#work-title-2', { opacity: 1, y: 0, duration: 0.45, ease: 'none' }, 0.45)
+            .to('#work-bl-1', { opacity: 0, y: -14, duration: 0.4, ease: 'none' }, 0.25)
+            .to('#work-bl-2', { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, 0.45);
         });
 
-        const refreshAll = () => {
-          syncShellWidth();
-          ScrollTrigger.refresh();
-        };
+        // 3. ARCHIVE: rows fade up in sequence on enter
+        gsap.from('#story-archive .archive-row', {
+          opacity: 0,
+          y: 26,
+          stagger: 0.1,
+          duration: 0.7,
+          ease: EASE,
+          scrollTrigger: {
+            trigger: '#story-archive',
+            start: 'top 72%',
+            once: true
+          }
+        });
+
+        // 4. CONTACT: giant "Connect" scales up slightly on scroll
+        gsap.fromTo('#contact-connect',
+          { scale: 0.84, opacity: 0.55 },
+          {
+            scale: 1,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#story-contact',
+              start: 'top 85%',
+              end: 'bottom bottom',
+              scrub: true
+            }
+          }
+        );
+
+        const refreshAll = () => ScrollTrigger.refresh();
         window.addEventListener('load', refreshAll);
         crossVideo.addEventListener('loadedmetadata', refreshAll, { once: true });
-        document.querySelectorAll('#chapters img').forEach((img) => {
+        document.querySelectorAll('#story img').forEach((img) => {
           if (!img.complete) img.addEventListener('load', refreshAll, { once: true });
         });
       }
 
       document.fonts.ready.then(() => {
-        initScrollChapters();
+        initScrollStory();
         requestAnimationFrame(tick);
       });
     })();
